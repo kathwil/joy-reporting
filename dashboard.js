@@ -9,7 +9,14 @@ const { ComposedChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveCont
 // Referenzliste geprüft und, wo nötig, korrigiert (z.B. Mai 2026 = Fr, 01.05.2026;
 // Jun 2026 = Fr, 05.06.2026; Sep 2026 = Fr, 04.09.2026; Nov 2026 = Fr, 06.11.2026
 // — die Jubiläums-Datei trägt im Namen das Exportdatum 20.11.2026, die Feier fand
-// laut Check-in-Protokoll (alle 115 Check-ins 18:10–18:58) am 06.11.2026 statt).
+// laut Check-in-Protokoll (alle 115 Check-ins 18:10–18:58) am 06.11.2026 statt;
+// Dez 2026 = Fr, 04.12.2026, Export vom 08.12.2026).
+//
+// Türnotizen: Bei Sep 2026 und Dez 2026 wurde am Eingang je eine Gruppe als
+// einzelne Walk-In-Zeile mit Gruppengrösse 1 erfasst und die tatsächliche
+// Personenzahl nur im Kommentarfeld notiert («Drei weitere» bzw. «20 Firmanden»).
+// Beide sind hier mit der notierten Zahl eingerechnet (4 bzw. 20 Personen);
+// Sep 2026 steigt dadurch von 78 auf 81 Teilnehmende.
 //
 // Metrik-Logik:
 //   reg      = registriert UND erschienen (Check-in bestätigt)
@@ -35,31 +42,32 @@ const DATA = [
   { name:"Mär 2026", reg:55, walkin:8, noshow:34, total:63, guestPct:56, newPct:7, survey:null, hasEC:true },
   { name:"Mai 2026", reg:71, walkin:15, noshow:4, total:86, guestPct:59, newPct:15, survey:null, hasEC:true },
   { name:"Jun 2026", reg:59, walkin:7, noshow:2, total:66, guestPct:55, newPct:20, survey:null, hasEC:true },
-  { name:"Sep 2026", reg:66, walkin:12, noshow:7, total:78, guestPct:62, newPct:11, survey:null, hasEC:true },
+  { name:"Sep 2026", reg:66, walkin:15, noshow:7, total:81, guestPct:63, newPct:11, survey:null, hasEC:true },
   { name:"Nov 2026", reg:119, walkin:9, noshow:4, total:128, guestPct:69, newPct:22, survey:null, hasEC:true },
+  { name:"Dez 2026", reg:58, walkin:24, noshow:16, total:82, guestPct:65, newPct:10, survey:null, hasEC:true },
 ];
 
-// Anmeldevorlauf über alle 16 Feiern kumuliert (Nov 2024 via eyeVIP-Anmeldedatum,
+// Anmeldevorlauf über alle 17 Feiern kumuliert (Nov 2024 via eyeVIP-Anmeldedatum,
 // übrige via Rsvp.io Submission-Timestamp, dedupliziert nach Buchungsgruppe).
 // Index 0–14 = T-0…T-14 Tage vor Durchführung, Index 15 = T-14+.
-const LEAD_TIME = [87, 94, 76, 63, 89, 29, 10, 9, 17, 14, 14, 38, 19, 13, 27, 161];
+const LEAD_TIME = [92, 102, 81, 63, 97, 30, 11, 9, 17, 14, 17, 46, 19, 13, 27, 161];
 const LEAD_LABELS = ["T-0","T-1","T-2","T-3","T-4","T-5","T-6","T-7","T-8","T-9","T-10","T-11","T-12","T-13","T-14","T-14+"];
 
-// Teilnahmehäufigkeit: Abgleich namentlich registrierter Personen über alle 16
-// Feiern (Vor- und Nachname normalisiert). 268 unterscheidbare Personen mit
-// zusammen 655 namentlichen Teilnahmen.
+// Teilnahmehäufigkeit: Abgleich namentlich registrierter Personen über alle 17
+// Feiern (Vor- und Nachname normalisiert). 271 unterscheidbare Personen mit
+// zusammen 684 namentlichen Teilnahmen.
 //   personen  = Anzahl Personen in dieser Häufigkeitsklasse
 //   teilnahmen = von dieser Klasse erzeugte Teilnahmen (Headcount-Anteil)
 // WICHTIG: erfasst ausschliesslich namentlich registrierte Personen. Mitgebrachte
 // Gäste sind anonym (rund die Hälfte aller Anwesenden) und hier nicht enthalten.
 const RETENTION = [
-  { label:"1×", personen:142, teilnahmen:142, desc:"einmalig" },
+  { label:"1×", personen:141, teilnahmen:141, desc:"einmalig" },
   { label:"2×", personen:50, teilnahmen:100, desc:"wiedergekommen" },
-  { label:"3–4×", personen:36, teilnahmen:122, desc:"regelmässig" },
-  { label:"5+ ×", personen:40, teilnahmen:291, desc:"Stammgäste" },
+  { label:"3–4×", personen:37, teilnahmen:123, desc:"regelmässig" },
+  { label:"5+ ×", personen:43, teilnahmen:320, desc:"Stammgäste" },
 ];
-const RET_PERSONEN_TOTAL = 268;
-const RET_TEILNAHMEN_TOTAL = 655;
+const RET_PERSONEN_TOTAL = 271;
+const RET_TEILNAHMEN_TOTAL = 684;
 
 // ─── THEME (JOY-Brand: Navy / Gold, helles UI) ────────────────────────────────
 const C = {
@@ -130,7 +138,7 @@ function JOYDashboard() {
       <div style={{ marginBottom: 24 }}>
         <div style={{ fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: C.gold, marginBottom: 4, fontWeight: 600 }}>JOY · Kathwil</div>
         <div style={{ fontSize: 22, fontWeight: 600 }}>Teilnehmer pro Feier</div>
-        <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{DATA.length} Durchführungen · Nov 2024 – Nov 2026</div>
+        <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{DATA.length} Durchführungen · Nov 2024 – Dez 2026</div>
       </div>
 
       {/* Metrics */}
@@ -171,7 +179,7 @@ function JOYDashboard() {
           </div>
         </div>
         <div style={{ fontSize: 11, color: C.muted, marginTop: 6, lineHeight: 1.5 }}>
-          Vor Sep 2025 gab es keine Eingangskontrolle — nicht angemeldete Personen sind für diese Feiern nicht erfasst. Die tatsächliche Teilnahme lag dort nachweislich höher (siehe Umfrageschätzungen). Nov 2024 stammt aus dem abgelösten eyevip-System, das weder Walk-Ins noch mitgebrachte Gäste erfasst: dort sind 96 Anmeldungen belegt, die restlichen 64 Personen bis zur berichteten Gesamtzahl von 160 sind eine Hochrechnung aus der Umfrageschätzung, keine Messung.
+          Vor Sep 2025 gab es keine Eingangskontrolle — nicht angemeldete Personen sind für diese Feiern nicht erfasst. Die tatsächliche Teilnahme lag dort nachweislich höher (siehe Umfrageschätzungen). Bei Sep 2026 und Dez 2026 wurde je eine Gruppe am Eingang als eine einzige Walk-In-Zeile erfasst; die im Kommentarfeld notierte Personenzahl (4 bzw. 20) ist hier eingerechnet. Nov 2024 stammt aus dem abgelösten eyevip-System, das weder Walk-Ins noch mitgebrachte Gäste erfasst: dort sind 96 Anmeldungen belegt, die restlichen 64 Personen bis zur berichteten Gesamtzahl von 160 sind eine Hochrechnung aus der Umfrageschätzung, keine Messung.
         </div>
       </div>
 
@@ -250,7 +258,7 @@ function JOYDashboard() {
 
       {/* ABSCHNITT — Teilnahmehäufigkeit */}
       <div style={{ marginTop: 34, paddingTop: 26, borderTop: `1px solid ${C.border}` }}>
-        <SectionLabel note="(namentlich registrierte Personen über alle 16 Feiern)">Einmal- vs. Mehrfachteilnahme</SectionLabel>
+        <SectionLabel note="(namentlich registrierte Personen über alle 17 Feiern)">Einmal- vs. Mehrfachteilnahme</SectionLabel>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 18 }}>
           {RETENTION.map(r => {
@@ -276,10 +284,10 @@ function JOYDashboard() {
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
           {[
-            ["Nur einmal da", "53%"],
-            ["Mehr als einmal", "47%"],
-            ["Ø Teilnahmen pro Person", "2,4"],
-            ["Häufigste Einzelperson", "14 Feiern"],
+            ["Nur einmal da", "52%"],
+            ["Mehr als einmal", "48%"],
+            ["Ø Teilnahmen pro Person", "2,5"],
+            ["Häufigste Einzelperson", "15 Feiern"],
           ].map(([l, v]) => (
             <div key={l} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: "6px 12px", fontSize: 12 }}>
               <span style={{ color: C.muted }}>{l}: </span><span style={{ fontWeight: 600 }}>{v}</span>
@@ -289,12 +297,12 @@ function JOYDashboard() {
 
         <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
           <div style={{ fontSize: 13, color: C.text, lineHeight: 1.6 }}>
-            Die 15% Stammgäste (5+ Teilnahmen) erzeugen 44% aller namentlichen Teilnahmen — die 53% Einmalbesuchenden zusammen nur 22%. JOY trägt sich also über einen kleinen, sehr aktiven Kern, während die Mehrheit nach dem ersten Besuch nicht wiederkommt.
+            Die 16% Stammgäste (5+ Teilnahmen) erzeugen 47% aller namentlichen Teilnahmen — die 52% Einmalbesuchenden zusammen nur 21%. JOY trägt sich also über einen kleinen, sehr aktiven Kern, während die Mehrheit nach dem ersten Besuch nicht wiederkommt.
           </div>
         </div>
 
         <div style={{ fontSize: 11, color: C.muted, lineHeight: 1.5 }}>
-          Grundlage: 268 unterscheidbare Personen mit 655 Teilnahmen, abgeglichen über normalisierte Vor- und Nachnamen. <strong>Erfasst ausschliesslich namentlich registrierte Personen</strong> — mitgebrachte Gäste sind anonym und machen rund die Hälfte aller Anwesenden aus; über deren Wiederkehrverhalten sagen diese Zahlen nichts. Der Einmal-Anteil sinkt zudem strukturell mit jeder weiteren Feier, da Personen aus späteren Durchführungen noch weniger Gelegenheit hatten wiederzukommen.
+          Grundlage: 271 unterscheidbare Personen mit 684 Teilnahmen, abgeglichen über normalisierte Vor- und Nachnamen. <strong>Erfasst ausschliesslich namentlich registrierte Personen</strong> — mitgebrachte Gäste sind anonym und machen rund die Hälfte aller Anwesenden aus; über deren Wiederkehrverhalten sagen diese Zahlen nichts. Der Einmal-Anteil sinkt zudem strukturell mit jeder weiteren Feier, da Personen aus späteren Durchführungen noch weniger Gelegenheit hatten wiederzukommen.
         </div>
       </div>
     </div>

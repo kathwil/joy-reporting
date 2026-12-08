@@ -42,7 +42,7 @@ const SEED = [
   {id:"e12", nr:12, date:"2026-03-06", attendees:63, responses:RAW.e12.length, kind:"csv", raw:RAW.e12, src:"06.03.26 · CSV"},
   {id:"e13", nr:13, date:"2026-05-01", attendees:86, responses:RAW.e13.length, kind:"csv", raw:RAW.e13, src:"01.05.26 · CSV"},
   {id:"e14", nr:14, date:"2026-06-05", attendees:66, responses:RAW.e14.length, kind:"csv", raw:RAW.e14, src:"05.06.26 · CSV"},
-  {id:"e15", nr:15, date:"2026-09-04", attendees:78, responses:RAW.e15.length, kind:"csv", raw:RAW.e15, src:"04.09.26 · CSV"},
+  {id:"e15", nr:15, date:"2026-09-04", attendees:81, responses:RAW.e15.length, kind:"csv", raw:RAW.e15, src:"04.09.26 · CSV"},
   {id:"e16", nr:16, date:"2026-11-06", attendees:128, responses:0, kind:"none",
    note:"Keine Rückmeldungen eingegangen.", src:"06.11.26"},
 ];
